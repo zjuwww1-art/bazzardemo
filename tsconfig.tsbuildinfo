@@ -1,1 +1,1 @@
-{"root":["./src/main.tsx","./src/data/builds.ts","./src/data/items.ts","./src/sim/selftest.ts","./src/sim/simulate.ts","./src/sim/types.ts","./src/ui/app.tsx"],"version":"5.9.3"}
+{"root":["./src/main.tsx","./src/data/builds.ts","./src/data/items.ts","./src/sim/selftest.ts","./src/sim/simulate.ts","./src/sim/types.ts","./src/ui/app.tsx","./src/ui/tooltip.tsx"],"version":"5.9.3"}

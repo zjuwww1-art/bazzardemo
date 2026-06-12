@@ -3,6 +3,7 @@ import { simulate } from '../sim/simulate'
 import { ALL_BUILDS } from '../data/builds'
 import type { BattleEvent, BattleResult, Loadout } from '../sim/types'
 import { getItem } from '../data/items'
+import { Tip, ItemTip, BadgeTip } from './tooltip'
 
 const SLOTS = 8
 
@@ -86,14 +87,16 @@ function renderField(
     }
 
     cells.push(
-      <div key={i} className={`slot ${tierCls}${sizeCls}${flashCls}`} title={def.desc}>
-        <div className="slotName">{def.name}</div>
-        <div className="slotCat">{def.category}·{def.tier}阶</div>
-        <div className="slotCd">{cdLabel}</div>
-        <div className="cdBar">
-          <div className="cdFill" style={{width: `${pct}%`}} />
+      <Tip key={i} content={<ItemTip def={def} />}>
+        <div className={`slot ${tierCls}${sizeCls}${flashCls}`}>
+          <div className="slotName">{def.name}</div>
+          <div className="slotCat">{def.category}·{def.tier}阶</div>
+          <div className="slotCd">{cdLabel}</div>
+          <div className="cdBar">
+            <div className="cdFill" style={{width: `${pct}%`}} />
+          </div>
         </div>
-      </div>
+      </Tip>
     )
   }
   return <div className="field">{cells}</div>
@@ -174,13 +177,17 @@ export function App() {
       <div className="builds">
         <span className="label">己方 (A):</span>
         {ALL_BUILDS.map((b, i) => (
-          <div key={i} className={`buildPick ${pickA===i?'active':''}`} onClick={()=>setPickA(i)}>{b.nickname}</div>
+          <Tip key={i} content={<BuildTipContent loadout={b} />}>
+            <div className={`buildPick ${pickA===i?'active':''}`} onClick={()=>setPickA(i)}>{b.nickname}</div>
+          </Tip>
         ))}
       </div>
       <div className="builds">
         <span className="label">对手 (B):</span>
         {ALL_BUILDS.map((b, i) => (
-          <div key={i} className={`buildPick ${pickB===i?'active':''}`} onClick={()=>setPickB(i)}>{b.nickname}</div>
+          <Tip key={i} content={<BuildTipContent loadout={b} />}>
+            <div className={`buildPick ${pickB===i?'active':''}`} onClick={()=>setPickB(i)}>{b.nickname}</div>
+          </Tip>
         ))}
       </div>
 
@@ -216,6 +223,22 @@ export function App() {
   )
 }
 
+function BuildTipContent({ loadout }: { loadout: Loadout }) {
+  return (
+    <div className="tipContent">
+      <div className="tipName" style={{color: 'var(--gold)'}}>{loadout.nickname}</div>
+      <div className="tipMeta">{loadout.tier} 段 · {loadout.maxHp} HP</div>
+      <div className="tipDivider" />
+      <ul className="tipList">
+        {loadout.items.map((it, i) => {
+          const d = getItem(it.id)
+          return <li key={i}>{d.name} <span style={{color:'var(--text-dim)'}}>· {d.tier}阶 · {d.cooldown>0?`${d.cooldown}s`:'被动'}</span></li>
+        })}
+      </ul>
+    </div>
+  )
+}
+
 function SideView({ side, loadout, vis, effCds, currentT }: {
   side: 'A'|'B', loadout: Loadout, vis: Visual,
   effCds: Record<number, number>, currentT: number,
@@ -237,16 +260,33 @@ function SideView({ side, loadout, vis, effCds, currentT }: {
         <span className="nickname">{loadout.nickname}</span>
         <span className="tier">{loadout.tier} 段</span>
       </div>
-      <div className="hpBar">
-        <div className="hpFill" style={{width: `${hpPct}%`}} />
-        {sh > 0 && <div className="shieldBar" style={{width: `${shPct}%`}} />}
-        <div className="hpText">{Math.ceil(hp)} / {max}{sh>0?` (+${Math.ceil(sh)})`:''}</div>
-      </div>
+      <Tip content={
+        <div className="tipContent">
+          <div className="tipName" style={{color: 'var(--gold)'}}>生命 / 护盾</div>
+          <div className="tipDivider" />
+          <div>当前生命：{Math.ceil(hp)} / {max}</div>
+          {sh > 0 && <div>护体真气：{Math.ceil(sh)}（优先承伤，破甲穿透）</div>}
+        </div>
+      }>
+        <div className="hpBar">
+          <div className="hpFill" style={{width: `${hpPct}%`}} />
+          {sh > 0 && <div className="shieldBar" style={{width: `${shPct}%`}} />}
+          <div className="hpText">{Math.ceil(hp)} / {max}{sh>0?` (+${Math.ceil(sh)})`:''}</div>
+        </div>
+      </Tip>
       <div className="dots">
-        {poison > 0 && <span className="dot poison">毒 {poison}</span>}
-        {burn > 0 && <span className="dot burn">内伤 {burn}</span>}
-        {haste > 0 && <span className="dot haste">加速</span>}
-        {slow > 0 && <span className="dot slow">减速</span>}
+        {poison > 0 && (
+          <BadgeTip kind="poison"><span className="dot poison">毒 {poison}</span></BadgeTip>
+        )}
+        {burn > 0 && (
+          <BadgeTip kind="burn"><span className="dot burn">内伤 {burn}</span></BadgeTip>
+        )}
+        {haste > 0 && (
+          <BadgeTip kind="haste"><span className="dot haste">加速</span></BadgeTip>
+        )}
+        {slow > 0 && (
+          <BadgeTip kind="slow"><span className="dot slow">减速</span></BadgeTip>
+        )}
       </div>
       {renderField(loadout, side, flashSet, lastTrig, effCds, currentT)}
     </div>

@@ -232,6 +232,78 @@ button.primary:hover:not(:disabled) { box-shadow: 0 0 12px rgba(196, 81, 61, 0.5
 
 .label { color: var(--text-dim); font-size: 12px; margin-right: 6px; }
 
+/* ===== Tooltip ===== */
+/* display: contents 让 wrapper 不破坏父级 grid/flex 布局 */
+.tipWrap { display: contents; }
+.tipBox {
+  position: fixed;
+  z-index: 999;
+  min-width: 220px;
+  max-width: 320px;
+  background: linear-gradient(180deg, #2a2018, #1a1410);
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.7), 0 0 12px rgba(201,169,110,0.25);
+  padding: 10px 12px;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.55;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+.tipBox.above { transform: translate(-50%, -100%); }
+.tipBox.below { transform: translateX(-50%); }
+.tipBox::after {
+  content: '';
+  position: absolute; left: 50%; transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+}
+.tipBox.above::after { bottom: -6px; border-top: 6px solid var(--gold); }
+.tipBox.below::after { top: -6px; border-bottom: 6px solid var(--gold); }
+
+.tipContent { white-space: normal; text-align: left; }
+.tipHeader { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.tipName { font-size: 15px; letter-spacing: 2px; }
+.tipMeta { color: var(--text-dim); font-size: 11px; }
+.tipDivider { height: 1px; background: var(--border); margin: 6px 0; }
+.tipRow { margin: 4px 0; }
+.tipLabel { color: var(--gold-dim); margin-right: 4px; }
+.tipList { margin: 4px 0 0; padding-left: 18px; color: var(--text); }
+.tipList li { margin: 2px 0; }
+.tipPassive {
+  color: #b8d4a0;
+  background: rgba(107,156,90,0.1);
+  border-left: 2px solid var(--green);
+  padding: 4px 8px;
+  margin: 6px 0;
+  border-radius: 2px;
+}
+.tipTags { margin-top: 6px; }
+.tipTag {
+  display: inline-block;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 2px;
+  margin-right: 4px;
+}
+.tipDesc {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+  color: var(--text-dim);
+  font-style: italic;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* 让悬浮目标看起来可交互 */
+.slot, .dot { cursor: help; }
+
 @media (max-width: 700px) {
   .stage { grid-template-columns: 1fr; }
   .vs { padding-top: 0; }
